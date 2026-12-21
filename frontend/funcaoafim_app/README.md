@@ -1,25 +1,6 @@
-# Front-end Flutter: etapas 2 a 6
+# Front-end Flutter
 
 Cobre dependências, estrutura de pastas, cliente da API, modelos e autenticação (login, cadastro, token salvo, entrada automática e sair).
-
-## Como instalar
-
-1. Crie o projeto (se ainda não criou) e entre na pasta:
-   ```
-   flutter create --platforms=web,android funcaoafim_app
-   cd funcaoafim_app
-   ```
-   O nome `funcaoafim_app` é usado nos imports dos testes. Se escolher outro nome, troque `package:funcaoafim_app/` nos arquivos de `test/`.
-2. Adicione as dependências (o comando escolhe as versões atuais):
-   ```
-   flutter pub add http provider shared_preferences
-   ```
-3. Copie **`lib/`** e **`test/`** deste zip por cima das pastas do projeto, substituindo `main.dart` e `test/widget_test.dart`.
-4. Suba o back-end (`http://localhost:8080`) e rode:
-   ```
-   flutter run -d chrome
-   ```
-
 ## URL do back-end
 
 | Onde o app roda | Comando |
