@@ -1,30 +1,67 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:funcaoafim_app/app.dart';
+import 'package:funcaoafim_app/core/api_client.dart';
+import 'package:funcaoafim_app/core/token_storage.dart';
+import 'package:funcaoafim_app/state/session_state.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:funcaoafim_app/main.dart';
+/// Resposta com corpo em UTF-8, como a API real devolve.
+http.Response respostaJson(int status, Object corpo) => http.Response.bytes(
+      utf8.encode(jsonEncode(corpo)),
+      status,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+
+Future<void> abrirApp(WidgetTester tester, http.Client cliente) async {
+  final api = ApiClient(baseUrl: 'http://teste', httpClient: cliente);
+  final sessao = SessionState(api: api, storage: TokenStorage());
+  await sessao.restaurarSessao();
+  await tester.pumpWidget(FuncaoAfimApp(api: api, session: sessao));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('sem token salvo, abre a tela de login', (tester) async {
+    await abrirApp(tester, MockClient((_) async => respostaJson(200, {})));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Função Afim'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('Criar conta'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('login recusado mostra a mensagem enviada pelo servidor', (tester) async {
+    final cliente = MockClient((_) async => respostaJson(401, {'erro': 'E-mail ou senha inválidos.'}));
+    await abrirApp(tester, cliente);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'aluno@exemplo.com');
+    await tester.enterText(find.byType(TextFormField).at(1), '123456');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('E-mail ou senha inválidos.'), findsOneWidget);
+  });
+
+  testWidgets('campos inválidos mostram erro de validação sem chamar a API', (tester) async {
+    var chamadas = 0;
+    await abrirApp(tester, MockClient((_) async {
+      chamadas++;
+      return respostaJson(200, {});
+    }));
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informe o e-mail.'), findsOneWidget);
+    expect(find.text('Informe a senha.'), findsOneWidget);
+    expect(chamadas, 0);
   });
 }
