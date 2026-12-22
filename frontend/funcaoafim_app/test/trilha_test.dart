@@ -1,0 +1,152 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:funcaoafim_app/app.dart';
+import 'package:funcaoafim_app/core/api_client.dart';
+import 'package:funcaoafim_app/core/token_storage.dart';
+import 'package:funcaoafim_app/state/session_state.dart';
+import 'package:funcaoafim_app/widgets/resposta_reta.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+http.Response _resposta(Object corpo, [int status = 200]) => http.Response.bytes(
+      utf8.encode(jsonEncode(corpo)),
+      status,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+
+/// Servidor de mentira com 2 módulos (o 2º bloqueado) e 1 questão de múltipla escolha no módulo 1.
+http.Client _servidor() => MockClient((req) async {
+      switch ('${req.method} ${req.url.path}') {
+        case 'GET /api/me':
+          return _resposta({'nome': 'Ana', 'email': 'ana@exemplo.com'});
+        case 'GET /api/modulos':
+          return _resposta([
+            {
+              'id': 1,
+              'ordem': 1,
+              'titulo': 'Conhecimentos prévios',
+              'descricao': 'Plano cartesiano e equação do 1º grau.',
+              'totalQuestoes': 1,
+              'questoesAcertadas': 0,
+              'percentual': 0,
+              'desbloqueado': true,
+            },
+            {
+              'id': 2,
+              'ordem': 2,
+              'titulo': 'Conceito de função',
+              'descricao': 'Relação entre grandezas.',
+              'totalQuestoes': 1,
+              'questoesAcertadas': 0,
+              'percentual': 0,
+              'desbloqueado': false,
+            },
+          ]);
+        case 'GET /api/modulos/1/questoes':
+          return _resposta([
+            {
+              'id': 101,
+              'ordem': 1,
+              'tipo': 'MULTIPLA_ESCOLHA',
+              'enunciado': 'Em qual quadrante está o ponto (−3, 2)?',
+              'opcoes': ['1º quadrante', '2º quadrante', '3º quadrante', '4º quadrante'],
+              'pontos': 10,
+              'acertada': false,
+            },
+          ]);
+        case 'POST /api/questoes/101/responder':
+          return _resposta({
+            'correta': true,
+            'feedback': 'Correto!',
+            'explicacao': 'Com x < 0 e y > 0, o ponto fica no 2º quadrante.',
+            'pontosGanhos': 15,
+            'pontosTotais': 15,
+            'nivel': 1,
+            'subiuDeNivel': false,
+            'percentualModulo': 100,
+            'moduloConcluido': true,
+            'novasConquistas': [
+              {
+                'id': 1,
+                'titulo': 'Primeiros passos',
+                'descricao': 'Acertou sua primeira questão.',
+                'conquistada': true,
+              },
+            ],
+          });
+      }
+      return _resposta({'erro': 'Rota inesperada'}, 404);
+    });
+
+/// Abre o app já com um token salvo, como se o aluno tivesse entrado antes.
+Future<void> _abrirLogado(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({'auth_token': 'token-de-teste'});
+  final api = ApiClient(baseUrl: 'http://teste', httpClient: _servidor());
+  final sessao = SessionState(api: api, storage: TokenStorage());
+  await sessao.restaurarSessao();
+  await tester.pumpWidget(FuncaoAfimApp(api: api, session: sessao));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('trilha lista os módulos e mostra o bloqueio do segundo', (tester) async {
+    await _abrirLogado(tester);
+
+    expect(find.text('Olá, Ana!'), findsOneWidget);
+    expect(find.text('Conhecimentos prévios'), findsOneWidget);
+    expect(find.text('Conceito de função'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+    await tester.tap(find.text('Conceito de função'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.textContaining('Acerte pelo menos 70%'), findsOneWidget);
+  });
+
+  testWidgets('responder uma questão certa mostra feedback, pontos e resumo', (tester) async {
+    await _abrirLogado(tester);
+
+    await tester.tap(find.text('Conhecimentos prévios'));
+    await tester.pumpAndSettle();
+    expect(find.text('Questão 1 de 1'), findsOneWidget);
+
+    // O botão só habilita depois de escolher uma alternativa.
+    await tester.tap(find.text('2º quadrante'));
+    await tester.pump();
+    await tester.tap(find.text('Responder'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correto!'), findsOneWidget);
+    expect(find.text('+15 pts'), findsOneWidget);
+    expect(find.text('Módulo concluído!'), findsOneWidget);
+    expect(find.text('Conquista: Primeiros passos'), findsOneWidget);
+
+    await tester.tap(find.text('Ver resultado'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Você acertou 100% do módulo.'), findsOneWidget);
+    expect(find.text('O próximo módulo está liberado.'), findsOneWidget);
+  });
+
+  group('RespostaReta', () {
+    test('formata a resposta enviada à API com ponto decimal', () {
+      expect(RespostaReta.respostaInicial, '1;0');
+      expect(RespostaReta.formatarResposta(2, 1), '2;1');
+      expect(RespostaReta.formatarResposta(-2, 4), '-2;4');
+      expect(RespostaReta.formatarResposta(0.5, -1.5), '0.5;-1.5');
+    });
+
+    test('formata a lei da função para exibição', () {
+      expect(RespostaReta.formatarLei(2, 1), 'f(x) = 2x + 1');
+      expect(RespostaReta.formatarLei(2, 0), 'f(x) = 2x');
+      expect(RespostaReta.formatarLei(1, -2.5), 'f(x) = x − 2.5');
+      expect(RespostaReta.formatarLei(-1, 3), 'f(x) = −x + 3');
+      expect(RespostaReta.formatarLei(0, 4), 'f(x) = 4');
+      expect(RespostaReta.formatarLei(-2, -1), 'f(x) = −2x − 1');
+    });
+  });
+}

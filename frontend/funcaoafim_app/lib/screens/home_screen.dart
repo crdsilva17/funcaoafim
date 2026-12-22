@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api_client.dart';
+import '../core/conteudo_api.dart';
+import '../core/regras.dart';
 import '../models/modulo_resumo.dart';
 import '../state/session_state.dart';
+import '../widgets/modulo_card.dart';
+import 'modulo_screen.dart';
 
-/// Tela inicial PROVISÓRIA: confirma que login + token + API funcionam de ponta a ponta.
-/// Na etapa 7 ela é substituída pela trilha de módulos de verdade.
+/// Trilha de módulos: tela inicial depois do login.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -23,9 +25,28 @@ class _HomeScreenState extends State<HomeScreen> {
     _modulos = _carregar();
   }
 
-  Future<List<ModuloResumo>> _carregar() async {
-    final json = await context.read<ApiClient>().get('/api/modulos') as List<dynamic>;
-    return json.map((e) => ModuloResumo.fromJson(e as Map<String, dynamic>)).toList();
+  Future<List<ModuloResumo>> _carregar() => context.read<ConteudoApi>().modulos();
+
+  void _recarregar() => setState(() => _modulos = _carregar());
+
+  Future<void> _abrir(ModuloResumo modulo, List<ModuloResumo> todos) async {
+    if (!modulo.desbloqueado) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(
+              'Acerte pelo menos $percentualParaLiberar% do módulo anterior para liberar "${modulo.titulo}".'),
+        ));
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ModuloScreen(
+        modulo: modulo,
+        temProximo: modulo.id != todos.last.id,
+      ),
+    ));
+    // Ao voltar, o progresso pode ter mudado.
+    if (mounted) _recarregar();
   }
 
   @override
@@ -33,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final sessao = context.watch<SessionState>();
     return Scaffold(
       appBar: AppBar(
-        title: Text('Olá, ${sessao.nome ?? ''}!'),
+        title: const Text('Trilha de função afim'),
         actions: [
           IconButton(
             tooltip: 'Sair',
@@ -50,33 +71,47 @@ class _HomeScreenState extends State<HomeScreen> {
           }
           if (snapshot.hasError) {
             return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('${snapshot.error}', textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => setState(() => _modulos = _carregar()),
-                    child: const Text('Tentar de novo'),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${snapshot.error}', textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _recarregar,
+                      child: const Text('Tentar de novo'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
           final modulos = snapshot.data!;
-          return ListView.separated(
-            itemCount: modulos.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final m = modulos[i];
-              return ListTile(
-                leading: CircleAvatar(child: Text('${m.ordem}')),
-                title: Text(m.titulo),
-                subtitle: Text(
-                    '${m.questoesAcertadas}/${m.totalQuestoes} questões • ${m.percentual}%'),
-                trailing: m.desbloqueado ? null : const Icon(Icons.lock_outline),
-              );
-            },
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    'Olá, ${sessao.nome ?? ''}!',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Escolha um módulo para continuar.'),
+                  const SizedBox(height: 16),
+                  for (final m in modulos)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: ModuloCard(modulo: m, aoTocar: () => _abrir(m, modulos)),
+                    ),
+                ],
+              ),
+            ),
           );
         },
       ),

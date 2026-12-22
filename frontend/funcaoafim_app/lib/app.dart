@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
+import 'core/conteudo_api.dart';
 import 'screens/auth_gate.dart';
 import 'state/session_state.dart';
 
@@ -17,6 +18,7 @@ class FuncaoAfimApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: api),
+        Provider<ConteudoApi>(create: (_) => ConteudoApi(api)),
         ChangeNotifierProvider<SessionState>.value(value: session),
       ],
       child: MaterialApp(
