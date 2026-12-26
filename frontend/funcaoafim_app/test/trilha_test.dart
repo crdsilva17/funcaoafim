@@ -18,10 +18,36 @@ http.Response _resposta(Object corpo, [int status = 200]) => http.Response.bytes
     );
 
 /// Servidor de mentira com 2 módulos (o 2º bloqueado) e 1 questão de múltipla escolha no módulo 1.
-http.Client _servidor() => MockClient((req) async {
+http.Client _servidor() {
+  // Depois de responder a questão 101, o servidor passa a devolver o progresso novo.
+  var respondida = false;
+  return MockClient((req) async {
       switch ('${req.method} ${req.url.path}') {
         case 'GET /api/me':
-          return _resposta({'nome': 'Ana', 'email': 'ana@exemplo.com'});
+          return _resposta({
+            'nome': 'Ana',
+            'email': 'ana@exemplo.com',
+            'pontos': respondida ? 15 : 0,
+            'nivel': 1,
+            'pontosParaProximoNivel': respondida ? 85 : 100,
+            'questoesAcertadas': respondida ? 1 : 0,
+            'totalQuestoes': 2,
+          });
+        case 'GET /api/me/conquistas':
+          return _resposta([
+            {
+              'id': 1,
+              'titulo': 'Primeiros passos',
+              'descricao': 'Acertou sua primeira questão.',
+              'conquistada': respondida,
+            },
+            {
+              'id': 2,
+              'titulo': 'Quinteto',
+              'descricao': 'Acertou 5 seguidas.',
+              'conquistada': false,
+            },
+          ]);
         case 'GET /api/modulos':
           return _resposta([
             {
@@ -30,8 +56,8 @@ http.Client _servidor() => MockClient((req) async {
               'titulo': 'Conhecimentos prévios',
               'descricao': 'Plano cartesiano e equação do 1º grau.',
               'totalQuestoes': 1,
-              'questoesAcertadas': 0,
-              'percentual': 0,
+              'questoesAcertadas': respondida ? 1 : 0,
+              'percentual': respondida ? 100 : 0,
               'desbloqueado': true,
             },
             {
@@ -42,7 +68,7 @@ http.Client _servidor() => MockClient((req) async {
               'totalQuestoes': 1,
               'questoesAcertadas': 0,
               'percentual': 0,
-              'desbloqueado': false,
+              'desbloqueado': respondida,
             },
           ]);
         case 'GET /api/modulos/1/questoes':
@@ -58,6 +84,7 @@ http.Client _servidor() => MockClient((req) async {
             },
           ]);
         case 'POST /api/questoes/101/responder':
+          respondida = true;
           return _resposta({
             'correta': true,
             'feedback': 'Correto!',
@@ -80,6 +107,7 @@ http.Client _servidor() => MockClient((req) async {
       }
       return _resposta({'erro': 'Rota inesperada'}, 404);
     });
+}
 
 /// Abre o app já com um token salvo, como se o aluno tivesse entrado antes.
 Future<void> _abrirLogado(WidgetTester tester) async {
@@ -96,6 +124,9 @@ void main() {
     await _abrirLogado(tester);
 
     expect(find.text('Olá, Ana!'), findsOneWidget);
+    // Placar sempre visível na barra superior.
+    expect(find.text('Nível 1 • 0 pts'), findsOneWidget);
+    expect(find.text('Faltam 100 pontos para o nível 2'), findsOneWidget);
     expect(find.text('Conhecimentos prévios'), findsOneWidget);
     expect(find.text('Conceito de função'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
@@ -130,6 +161,45 @@ void main() {
 
     expect(find.text('Você acertou 100% do módulo.'), findsOneWidget);
     expect(find.text('O próximo módulo está liberado.'), findsOneWidget);
+  });
+
+  testWidgets('ao voltar da trilha, módulo concluído e próximo liberado sem recarregar',
+      (tester) async {
+    await _abrirLogado(tester);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+    await tester.tap(find.text('Conhecimentos prévios'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2º quadrante'));
+    await tester.pump();
+    await tester.tap(find.text('Responder'));
+    await tester.pumpAndSettle();
+
+    // O placar da própria tela do módulo já mostra os pontos.
+    expect(find.text('Nível 1 • 15 pts'), findsOneWidget);
+
+    await tester.tap(find.text('Ver resultado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Voltar à trilha'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Olá, Ana!'), findsOneWidget);
+    expect(find.text('Nível 1 • 15 pts'), findsOneWidget);
+    expect(find.text('Faltam 85 pontos para o nível 2'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget); // módulo 1 concluído
+    expect(find.byIcon(Icons.lock_outline), findsNothing); // módulo 2 liberado
+  });
+
+  testWidgets('tocar no placar abre o perfil com as conquistas', (tester) async {
+    await _abrirLogado(tester);
+
+    await tester.tap(find.text('Nível 1 • 0 pts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meu perfil'), findsOneWidget);
+    expect(find.text('Questões acertadas: 0 de 2'), findsOneWidget);
+    expect(find.text('Conquistas (0 de 2)'), findsOneWidget);
+    expect(find.text('Primeiros passos'), findsOneWidget);
   });
 
   group('RespostaReta', () {

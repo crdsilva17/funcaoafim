@@ -8,8 +8,10 @@ import '../core/regras.dart';
 import '../models/modulo_resumo.dart';
 import '../models/questao.dart';
 import '../models/resposta_resultado.dart';
+import '../state/progresso_state.dart';
 import '../widgets/feedback_panel.dart';
 import '../widgets/mensagem_erro.dart';
+import '../widgets/placar_pontos.dart';
 import '../widgets/resposta_multipla.dart';
 import '../widgets/resposta_numerica.dart';
 import '../widgets/resposta_reta.dart';
@@ -45,7 +47,6 @@ class _ModuloScreenState extends State<ModuloScreen> {
   RespostaResultado? _resultado;
 
   late int _percentual;
-  int? _pontosTotais;
 
   @override
   void initState() {
@@ -104,9 +105,10 @@ class _ModuloScreenState extends State<ModuloScreen> {
       setState(() {
         _resultado = resultado;
         _percentual = resultado.percentualModulo;
-        _pontosTotais = resultado.pontosTotais;
         if (resultado.correta) _acertadas.add(questao.id);
       });
+      // Atualiza placar e trilha na hora, sem esperar o aluno voltar.
+      context.read<ProgressoState>().aplicarResultado(resultado);
     } on ApiException catch (e) {
       if (mounted) setState(() => _erroEnvio = e.message);
     } finally {
@@ -140,18 +142,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.modulo.titulo),
-        actions: [
-          if (_pontosTotais != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                child: Chip(
-                  avatar: const Icon(Icons.star, size: 18),
-                  label: Text('$_pontosTotais pts'),
-                ),
-              ),
-            ),
-        ],
+        actions: const [PlacarPontos()],
       ),
       body: _corpo(),
     );

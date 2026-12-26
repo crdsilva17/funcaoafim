@@ -17,6 +17,17 @@ class Perfil {
   final int questoesAcertadas;
   final int totalQuestoes;
 
+  /// Cópia com a pontuação atualizada (o nível e o que falta são recalculados pelas regras).
+  Perfil comPontos(int novosPontos, int novoNivel, int faltam) => Perfil(
+        nome: nome,
+        email: email,
+        pontos: novosPontos,
+        nivel: novoNivel,
+        pontosParaProximoNivel: faltam,
+        questoesAcertadas: questoesAcertadas,
+        totalQuestoes: totalQuestoes,
+      );
+
   factory Perfil.fromJson(Map<String, dynamic> json) => Perfil(
         nome: json['nome'] as String,
         email: json['email'] as String,

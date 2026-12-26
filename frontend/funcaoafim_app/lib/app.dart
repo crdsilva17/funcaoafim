@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/api_client.dart';
 import 'core/conteudo_api.dart';
 import 'screens/auth_gate.dart';
+import 'state/progresso_state.dart';
 import 'state/session_state.dart';
 
 /// Raiz do app. Recebe as dependências prontas para facilitar os testes.
@@ -20,6 +21,10 @@ class FuncaoAfimApp extends StatelessWidget {
         Provider<ApiClient>.value(value: api),
         Provider<ConteudoApi>(create: (_) => ConteudoApi(api)),
         ChangeNotifierProvider<SessionState>.value(value: session),
+        ChangeNotifierProvider<ProgressoState>(
+          create: (context) =>
+              ProgressoState(api: context.read<ConteudoApi>(), session: session),
+        ),
       ],
       child: MaterialApp(
         title: 'Função Afim',
