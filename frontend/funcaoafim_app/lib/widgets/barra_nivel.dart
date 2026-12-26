@@ -2,13 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/regras.dart';
 import '../theme/eixolab_cores.dart';
+import 'barra_progresso.dart';
 import '../models/perfil.dart';
 
 /// Barra de progresso até o próximo nível ("faltam X pontos").
 class BarraNivel extends StatelessWidget {
-  const BarraNivel({super.key, required this.perfil});
+  const BarraNivel({super.key, required this.perfil, this.concluida = false});
 
   final Perfil perfil;
+
+  /// Trilha concluída: mostra a pontuação final em vez de "faltam X pontos".
+  final bool concluida;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +31,15 @@ class BarraNivel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(value: feitos / pontosPorNivel, minHeight: 10),
+        BarraProgresso(
+          valor: concluida ? 1 : feitos / pontosPorNivel,
+          altura: 10,
         ),
         const SizedBox(height: 4),
         Text(
-          'Faltam ${perfil.pontosParaProximoNivel} pontos para o nível ${perfil.nivel + 1}',
+          concluida
+              ? 'Pontuação final: você acertou todas as questões.'
+              : 'Faltam ${perfil.pontosParaProximoNivel} pontos para o nível ${perfil.nivel + 1}',
           style: tema.textTheme.labelSmall,
         ),
       ],

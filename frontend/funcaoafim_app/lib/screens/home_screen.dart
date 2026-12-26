@@ -6,6 +6,7 @@ import '../models/modulo_resumo.dart';
 import '../state/progresso_state.dart';
 import '../state/session_state.dart';
 import '../widgets/barra_nivel.dart';
+import '../theme/eixolab_cores.dart';
 import '../widgets/eixolab_logo.dart';
 import '../widgets/modulo_card.dart';
 import '../widgets/placar_pontos.dart';
@@ -100,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final perfil = progresso.perfil;
+    final concluida = progresso.trilhaConcluida;
     return RefreshIndicator(
       onRefresh: progresso.carregar,
       child: Center(
@@ -120,13 +122,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: BarraNivel(perfil: perfil),
+                    child: BarraNivel(perfil: perfil, concluida: concluida),
                   ),
                 ),
                 const SizedBox(height: 16),
               ],
-              Text('Escolha um módulo para continuar.',
-                  style: Theme.of(context).textTheme.bodyLarge),
+              if (concluida) ...[
+                _TrilhaConcluida(pontos: perfil?.pontos, nivel: perfil?.nivel),
+                const SizedBox(height: 16),
+              ] else
+                Text('Escolha um módulo para continuar.',
+                    style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 16),
               for (final m in modulos)
                 Padding(
@@ -136,6 +142,50 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Aviso de que não há mais pontos a ganhar: a trilha toda foi concluída.
+class _TrilhaConcluida extends StatelessWidget {
+  const _TrilhaConcluida({required this.pontos, required this.nivel});
+
+  final int? pontos;
+  final int? nivel;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: EixoLabCores.azul,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.emoji_events, color: EixoLabCores.ambar, size: 40),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Trilha concluída!',
+                  style: tema.textTheme.titleLarge?.copyWith(color: EixoLabCores.branco),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Você acertou todas as questões'
+                  '${pontos != null ? ' e fez $pontos pontos (nível $nivel)' : ''}. '
+                  'Pode rever os módulos quando quiser, mas a pontuação não aumenta mais.',
+                  style: tema.textTheme.bodyMedium?.copyWith(color: EixoLabCores.branco),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

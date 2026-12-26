@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/modulo_resumo.dart';
 import '../theme/eixolab_cores.dart';
+import 'barra_progresso.dart';
 
 /// Cartão de um módulo na trilha: número, título, barra de progresso e cadeado se bloqueado.
 class ModuloCard extends StatelessWidget {
@@ -53,18 +54,14 @@ class ModuloCard extends StatelessWidget {
                         style: tema.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: modulo.percentual / 100,
-                          minHeight: 8,
-                        ),
-                      ),
+                      BarraProgresso(valor: modulo.percentual / 100),
                       const SizedBox(height: 6),
                       Text(
                         bloqueado
                             ? 'Bloqueado'
-                            : '${modulo.questoesAcertadas} de ${modulo.totalQuestoes} questões • ${modulo.percentual}%',
+                            : concluido
+                                ? 'Concluído • revisar não soma pontos'
+                                : '${modulo.questoesAcertadas} de ${modulo.totalQuestoes} questões • ${modulo.percentual}%',
                         style: tema.textTheme.labelSmall,
                       ),
                     ],

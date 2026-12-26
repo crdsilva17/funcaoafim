@@ -56,9 +56,15 @@ class ProgressoState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Verdadeiro quando todos os módulos estão em 100%: não há mais pontos a ganhar.
+  bool get trilhaConcluida {
+    final lista = modulos;
+    return lista != null && lista.isNotEmpty && lista.every((m) => m.percentual >= 100);
+  }
+
   /// Chamado a cada resposta enviada: atualiza o placar na hora e busca a trilha de novo
-  /// em segundo plano (percentuais e módulos liberados).
-  void aplicarResultado(RespostaResultado r) {
+  /// (percentuais e módulos liberados). O futuro termina quando a trilha foi recarregada.
+  Future<void> aplicarResultado(RespostaResultado r) {
     final atual = perfil;
     if (atual != null) {
       perfil = atual.comPontos(
@@ -68,7 +74,7 @@ class ProgressoState extends ChangeNotifier {
       );
       notifyListeners();
     }
-    carregar(silencioso: true);
+    return carregar(silencioso: true);
   }
 
   void limpar() {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +13,9 @@ import '../models/resposta_resultado.dart';
 import '../state/progresso_state.dart';
 import '../widgets/feedback_panel.dart';
 import '../theme/eixolab_cores.dart';
+import '../widgets/barra_progresso.dart';
 import '../widgets/caixa_info.dart';
+import '../widgets/celebracao_dialog.dart';
 import '../widgets/mensagem_erro.dart';
 import '../widgets/placar_pontos.dart';
 import '../widgets/resposta_multipla.dart';
@@ -98,6 +102,9 @@ class _ModuloScreenState extends State<ModuloScreen> {
     final resposta = _resposta;
     if (resposta == null || _enviando || _resultado != null) return;
     final questao = _questoes![_indice];
+    final progresso = context.read<ProgressoState>();
+    final percentualAntes = _percentual;
+    final trilhaConcluidaAntes = progresso.trilhaConcluida;
     setState(() {
       _enviando = true;
       _erroEnvio = null;
@@ -111,12 +118,44 @@ class _ModuloScreenState extends State<ModuloScreen> {
         if (resultado.correta) _acertadas.add(questao.id);
       });
       // Atualiza placar e trilha na hora, sem esperar o aluno voltar.
-      context.read<ProgressoState>().aplicarResultado(resultado);
+      await progresso.aplicarResultado(resultado);
+      if (!mounted) return;
+      unawaited(_celebrar(
+        resultado,
+        moduloNovo: percentualAntes < 100 && resultado.percentualModulo >= 100,
+        trilhaNova: !trilhaConcluidaAntes && progresso.trilhaConcluida,
+      ));
     } on ApiException catch (e) {
       if (mounted) setState(() => _erroEnvio = e.message);
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
+  }
+
+  /// Diálogo de comemoração: só para fatos novos (módulo, trilha, nível, conquistas).
+  Future<void> _celebrar(
+    RespostaResultado r, {
+    required bool moduloNovo,
+    required bool trilhaNova,
+  }) async {
+    final itens = <ItemCelebracao>[
+      if (moduloNovo)
+        ItemCelebracao(Icons.flag, 'Você concluiu o módulo "${widget.modulo.titulo}".'),
+      if (r.subiuDeNivel)
+        ItemCelebracao(Icons.trending_up, 'Você subiu para o nível ${r.nivel}.'),
+      for (final c in r.novasConquistas)
+        ItemCelebracao(Icons.military_tech, 'Conquista desbloqueada: ${c.titulo}'),
+    ];
+    if (itens.isEmpty && !trilhaNova) return;
+    await mostrarCelebracao(
+      context,
+      titulo: trilhaNova ? 'Trilha concluída!' : 'Parabéns!',
+      mensagem: trilhaNova
+          ? 'Você acertou todas as questões e chegou à pontuação final de '
+              '${r.pontosTotais} pontos. Rever as questões não soma novos pontos.'
+          : null,
+      itens: itens,
+    );
   }
 
   void _tentarDeNovo() => setState(_prepararQuestao);
@@ -178,6 +217,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
       return _Resumo(
         percentual: _percentual,
         temProximo: widget.temProximo,
+        trilhaConcluida: context.watch<ProgressoState>().trilhaConcluida,
         aoVoltar: () => Navigator.of(context).pop(),
         aoRefazer: _refazer,
       );
@@ -202,14 +242,14 @@ class _ModuloScreenState extends State<ModuloScreen> {
                   style: tema.textTheme.labelLarge,
                 ),
                 const Spacer(),
-                Text('${questao.pontos} pts', style: tema.textTheme.labelLarge),
+                Text(
+                  revisao ? 'Revisão • sem pontos' : '${questao.pontos} pts',
+                  style: tema.textTheme.labelLarge,
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: _percentual / 100, minHeight: 8),
-            ),
+            BarraProgresso(valor: _percentual / 100),
             const SizedBox(height: 4),
             Text('Módulo: $_percentual% concluído', style: tema.textTheme.labelSmall),
             const SizedBox(height: 16),
@@ -289,12 +329,14 @@ class _Resumo extends StatelessWidget {
   const _Resumo({
     required this.percentual,
     required this.temProximo,
+    required this.trilhaConcluida,
     required this.aoVoltar,
     required this.aoRefazer,
   });
 
   final int percentual;
   final bool temProximo;
+  final bool trilhaConcluida;
   final VoidCallback aoVoltar;
   final VoidCallback aoRefazer;
 
@@ -303,7 +345,10 @@ class _Resumo extends StatelessWidget {
     final tema = Theme.of(context);
     final meta = percentual >= percentualParaLiberar;
     final String mensagem;
-    if (!temProximo) {
+    if (trilhaConcluida) {
+      mensagem = 'Você concluiu toda a trilha. Parabéns! Sua pontuação é final: '
+          'rever as questões não soma novos pontos.';
+    } else if (!temProximo) {
       mensagem = percentual >= 100
           ? 'Você concluiu o último módulo da trilha. Parabéns!'
           : 'Acerte todas as questões para concluir o módulo.';
@@ -323,9 +368,9 @@ class _Resumo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Icon(
-                meta ? Icons.emoji_events : Icons.flag_outlined,
+                meta || trilhaConcluida ? Icons.emoji_events : Icons.flag_outlined,
                 size: 64,
-                color: meta ? EixoLabCores.ambar : tema.colorScheme.secondary,
+                color: meta || trilhaConcluida ? EixoLabCores.ambar : tema.colorScheme.secondary,
               ),
               const SizedBox(height: 16),
               Text(
@@ -335,6 +380,14 @@ class _Resumo extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(mensagem, textAlign: TextAlign.center),
+              if (percentual >= 100 && !trilhaConcluida) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Rever as questões deste módulo não soma novos pontos.',
+                  textAlign: TextAlign.center,
+                  style: tema.textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 24),
               FilledButton(onPressed: aoVoltar, child: const Text('Voltar à trilha')),
               TextButton(onPressed: aoRefazer, child: const Text('Rever as questões')),

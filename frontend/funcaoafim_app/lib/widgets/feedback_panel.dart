@@ -51,7 +51,7 @@ class FeedbackPanel extends StatelessWidget {
             ],
             if (resultado.subiuDeNivel)
               _Destaque(Icons.trending_up, 'Você subiu para o nível ${resultado.nivel}!'),
-            if (resultado.moduloConcluido)
+            if (resultado.moduloConcluido && resultado.pontosGanhos > 0)
               _Destaque(Icons.flag, 'Módulo concluído!'),
             for (final c in resultado.novasConquistas)
               _Destaque(Icons.emoji_events, 'Conquista: ${c.titulo}'),

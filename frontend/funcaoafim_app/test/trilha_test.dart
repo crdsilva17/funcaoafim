@@ -156,6 +156,12 @@ void main() {
     expect(find.text('Módulo concluído!'), findsOneWidget);
     expect(find.text('Conquista: Primeiros passos'), findsOneWidget);
 
+    // Comemoração do módulo concluído (diálogo): só aparece para fatos novos.
+    expect(find.text('Parabéns!'), findsOneWidget);
+    expect(find.text('Conquista desbloqueada: Primeiros passos'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Ver resultado'));
     await tester.pumpAndSettle();
 
@@ -178,6 +184,8 @@ void main() {
     // O placar da própria tela do módulo já mostra os pontos.
     expect(find.text('Nível 1 • 15 pts'), findsOneWidget);
 
+    await tester.tap(find.text('Continuar')); // fecha o diálogo de comemoração
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ver resultado'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Voltar à trilha'));
@@ -200,6 +208,96 @@ void main() {
     expect(find.text('Questões acertadas: 0 de 2'), findsOneWidget);
     expect(find.text('Conquistas (0 de 2)'), findsOneWidget);
     expect(find.text('Primeiros passos'), findsOneWidget);
+  });
+
+  testWidgets('concluir a trilha inteira avisa que não há mais pontos a ganhar', (tester) async {
+    var respondida = false;
+    final cliente = MockClient((req) async {
+      switch ('${req.method} ${req.url.path}') {
+        case 'GET /api/me':
+          return _resposta({
+            'nome': 'Ana',
+            'email': 'ana@exemplo.com',
+            'pontos': respondida ? 15 : 0,
+            'nivel': 1,
+            'pontosParaProximoNivel': respondida ? 85 : 100,
+            'questoesAcertadas': respondida ? 1 : 0,
+            'totalQuestoes': 1,
+          });
+        case 'GET /api/modulos':
+          return _resposta([
+            {
+              'id': 1,
+              'ordem': 1,
+              'titulo': 'Único módulo',
+              'descricao': 'Só um.',
+              'totalQuestoes': 1,
+              'questoesAcertadas': respondida ? 1 : 0,
+              'percentual': respondida ? 100 : 0,
+              'desbloqueado': true,
+            },
+          ]);
+        case 'GET /api/modulos/1/questoes':
+          return _resposta([
+            {
+              'id': 101,
+              'ordem': 1,
+              'tipo': 'MULTIPLA_ESCOLHA',
+              'enunciado': 'Em qual quadrante está o ponto (−3, 2)?',
+              'opcoes': ['1º quadrante', '2º quadrante'],
+              'pontos': 10,
+              'acertada': respondida,
+            },
+          ]);
+        case 'POST /api/questoes/101/responder':
+          respondida = true;
+          return _resposta({
+            'correta': true,
+            'feedback': 'Correto!',
+            'explicacao': 'Segundo quadrante.',
+            'pontosGanhos': 15,
+            'pontosTotais': 15,
+            'nivel': 1,
+            'subiuDeNivel': false,
+            'percentualModulo': 100,
+            'moduloConcluido': true,
+            'novasConquistas': [],
+          });
+      }
+      return _resposta({'erro': 'Rota inesperada'}, 404);
+    });
+    SharedPreferences.setMockInitialValues({'auth_token': 'token-de-teste'});
+    final api = ApiClient(baseUrl: 'http://teste', httpClient: cliente);
+    final sessao = SessionState(api: api, storage: TokenStorage());
+    await sessao.restaurarSessao();
+    await tester.pumpWidget(FuncaoAfimApp(api: api, session: sessao));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Escolha um módulo para continuar.'), findsOneWidget);
+
+    await tester.tap(find.text('Único módulo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2º quadrante'));
+    await tester.pump();
+    await tester.tap(find.text('Responder'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trilha concluída!'), findsOneWidget); // diálogo
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ver resultado'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Sua pontuação é final'), findsOneWidget);
+    await tester.tap(find.text('Voltar à trilha'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trilha concluída!'), findsOneWidget); // aviso na trilha
+    expect(find.text('Escolha um módulo para continuar.'), findsNothing);
+    expect(find.textContaining('Faltam'), findsNothing);
+    expect(find.text('Pontuação final: você acertou todas as questões.'), findsOneWidget);
+    expect(find.text('Concluído • revisar não soma pontos'), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_events), findsWidgets);
   });
 
   group('RespostaReta', () {
