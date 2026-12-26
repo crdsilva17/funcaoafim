@@ -143,6 +143,8 @@ void main() {
   testWidgets('responder uma questão certa mostra feedback, pontos e resumo', (tester) async {
     await _abrirLogado(tester);
 
+    await tester.ensureVisible(find.text('Conhecimentos prévios'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Conhecimentos prévios'));
     await tester.pumpAndSettle();
     expect(find.text('Questão 1 de 1'), findsOneWidget);
@@ -176,6 +178,8 @@ void main() {
     await _abrirLogado(tester);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Conhecimentos prévios'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Conhecimentos prévios'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('2º quadrante'));
@@ -277,6 +281,8 @@ void main() {
 
     expect(find.text('Escolha um módulo para continuar.'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Único módulo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Único módulo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('2º quadrante'));

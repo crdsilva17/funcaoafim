@@ -11,6 +11,7 @@ import '../widgets/eixolab_logo.dart';
 import '../widgets/mapa_conhecimento.dart';
 import '../widgets/placar_pontos.dart';
 import 'modulo_screen.dart';
+import 'revisao_screen.dart';
 
 /// Trilha de módulos: tela inicial depois do login.
 ///
@@ -63,6 +64,13 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const LogoEixoLab(tamanhoSimbolo: 34, fundoEscuro: true),
         actions: [
+          IconButton(
+            tooltip: 'Revisar conteúdo',
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const RevisaoScreen()),
+            ),
+          ),
           const PlacarPontos(),
           IconButton(
             tooltip: 'Sair',
@@ -134,6 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('Escolha uma parada do mapa para continuar.',
                     style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 16),
+              const _CartaoRevisao(),
+              const SizedBox(height: 8),
               MapaConhecimento(
                 modulos: modulos,
                 trilhaConcluida: concluida,
@@ -186,6 +196,27 @@ class _TrilhaConcluida extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Atalho para a revisão do conteúdo, antes de começar ou a qualquer momento.
+class _CartaoRevisao extends StatelessWidget {
+  const _CartaoRevisao();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: const CircleAvatar(child: Icon(Icons.menu_book_outlined)),
+        title: const Text('Relembre o conteúdo'),
+        subtitle: const Text('O que é função afim, com exemplos e gráficos.'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const RevisaoScreen()),
+        ),
       ),
     );
   }

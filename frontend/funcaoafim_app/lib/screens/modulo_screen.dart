@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/conteudo_api.dart';
+import '../core/conteudo_revisao.dart';
 import '../core/desafios_reta.dart';
 import '../core/regras.dart';
 import '../models/modulo_resumo.dart';
@@ -18,6 +19,7 @@ import '../widgets/caixa_info.dart';
 import '../widgets/celebracao_dialog.dart';
 import '../widgets/mensagem_erro.dart';
 import '../widgets/placar_pontos.dart';
+import 'revisao_conteudo_screen.dart';
 import '../widgets/resposta_multipla.dart';
 import '../widgets/resposta_numerica.dart';
 import '../widgets/resposta_reta.dart';
@@ -158,6 +160,19 @@ class _ModuloScreenState extends State<ModuloScreen> {
     );
   }
 
+  /// Abre a revisão do módulo; com [secao], já rola até o ponto relacionado à questão.
+  void _abrirRevisao({String? secao, bool voltarParaQuestao = false}) {
+    final conteudo = conteudoDoModulo(widget.modulo.id);
+    if (conteudo == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => RevisaoConteudoScreen(
+        conteudo: conteudo,
+        secaoDestaque: secao,
+        voltarParaQuestao: voltarParaQuestao,
+      ),
+    ));
+  }
+
   void _tentarDeNovo() => setState(_prepararQuestao);
 
   void _proxima() {
@@ -184,7 +199,14 @@ class _ModuloScreenState extends State<ModuloScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.modulo.titulo),
-        actions: const [PlacarPontos()],
+        actions: [
+          IconButton(
+            tooltip: 'Ver o conteúdo deste módulo',
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () => _abrirRevisao(),
+          ),
+          const PlacarPontos(),
+        ],
       ),
       body: _corpo(),
     );
@@ -290,6 +312,15 @@ class _ModuloScreenState extends State<ModuloScreen> {
                 )
               else ...[
                 FilledButton(onPressed: _tentarDeNovo, child: const Text('Tentar de novo')),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => _abrirRevisao(
+                    secao: secaoDaQuestao[questao.id],
+                    voltarParaQuestao: true,
+                  ),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: const Text('Revisar o conteúdo'),
+                ),
                 TextButton(
                   onPressed: _proxima,
                   child: Text(ultima ? 'Ver resultado' : 'Pular para a próxima'),
