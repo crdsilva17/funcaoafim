@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Alternativas de múltipla escolha. A resposta enviada é o índice (começando em 0), como texto.
 class RespostaMultipla extends StatefulWidget {

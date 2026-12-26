@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funcaoafim_app/core/desafios_reta.dart';
 import 'package:funcaoafim_app/core/grafico_utils.dart';

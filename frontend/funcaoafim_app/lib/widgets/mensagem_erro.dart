@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Faixa de erro exibida acima dos botões dos formulários.
 class MensagemErro extends StatelessWidget {
