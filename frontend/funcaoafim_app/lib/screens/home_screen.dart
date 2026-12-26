@@ -8,7 +8,7 @@ import '../state/session_state.dart';
 import '../widgets/barra_nivel.dart';
 import '../theme/eixolab_cores.dart';
 import '../widgets/eixolab_logo.dart';
-import '../widgets/modulo_card.dart';
+import '../widgets/mapa_conhecimento.dart';
 import '../widgets/placar_pontos.dart';
 import 'modulo_screen.dart';
 
@@ -131,14 +131,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 _TrilhaConcluida(pontos: perfil?.pontos, nivel: perfil?.nivel),
                 const SizedBox(height: 16),
               ] else
-                Text('Escolha um módulo para continuar.',
+                Text('Escolha uma parada do mapa para continuar.',
                     style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 16),
-              for (final m in modulos)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ModuloCard(modulo: m, aoTocar: () => _abrir(m, modulos)),
-                ),
+              MapaConhecimento(
+                modulos: modulos,
+                trilhaConcluida: concluida,
+                aoTocar: (m) => _abrir(m, modulos),
+              ),
             ],
           ),
         ),

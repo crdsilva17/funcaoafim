@@ -131,6 +131,8 @@ void main() {
     expect(find.text('Conceito de função'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Conceito de função'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Conceito de função'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
