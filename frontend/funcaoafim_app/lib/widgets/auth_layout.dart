@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Moldura comum das telas de login e cadastro: conteúdo centralizado e com largura máxima.
 class AuthLayout extends StatelessWidget {

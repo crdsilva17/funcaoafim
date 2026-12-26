@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-/// Desafio da reta: o aluno ajusta a e b com sliders e a resposta é enviada como "a;b".
-///
-/// Nesta versão não há gráfico (ele entra na etapa 9); a lei f(x) = ax + b é mostrada ao vivo.
+import '../core/desafios_reta.dart';
+import 'grafico_reta.dart';
+
+/// Desafio da reta: o aluno ajusta a e b com sliders, vê a reta no gráfico e a resposta é enviada como "a;b".
 class RespostaReta extends StatefulWidget {
-  const RespostaReta({super.key, required this.aoMudar});
+  const RespostaReta({super.key, required this.aoMudar, this.desafio});
 
   static const double inicialA = 1;
   static const double inicialB = 0;
@@ -13,6 +14,9 @@ class RespostaReta extends StatefulWidget {
   static String get respostaInicial => formatarResposta(inicialA, inicialB);
 
   final ValueChanged<String?> aoMudar;
+
+  /// Pontos e rótulos do gráfico. Null mostra só a reta.
+  final DesafioReta? desafio;
 
   /// 2 -> "2", 0.5 -> "0.5", -1 -> "-1" (ponto decimal, como a API espera).
   static String formatarCoeficiente(double valor) {
@@ -51,18 +55,28 @@ class _RespostaRetaState extends State<RespostaReta> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final lei = RespostaReta.formatarLei(_a, _b);
+    final pontos = widget.desafio?.pontos ?? const <PontoReta>[];
+    final todosNaReta =
+        pontos.isNotEmpty && pontos.every((p) => retaPassaPeloPonto(_a, _b, p));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Semantics(
+          label: 'Gráfico da reta $lei',
+          child: GraficoReta(a: _a, b: _b, desafio: widget.desafio),
+        ),
+        const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: tema.colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            RespostaReta.formatarLei(_a, _b),
+            lei,
             style: tema.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: tema.colorScheme.onPrimaryContainer,
@@ -86,6 +100,24 @@ class _RespostaRetaState extends State<RespostaReta> {
             _mudou();
           },
         ),
+        if (pontos.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: todosNaReta
+                ? Row(
+                    children: [
+                      Icon(Icons.check_circle, color: Colors.green.shade600, size: 20),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text('A reta passa por todos os pontos. Confirme a resposta.'),
+                      ),
+                    ],
+                  )
+                : Text(
+                    'Arraste os controles até a reta passar por todos os pontos.',
+                    style: tema.textTheme.bodySmall,
+                  ),
+          ),
       ],
     );
   }

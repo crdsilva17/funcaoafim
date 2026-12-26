@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/conteudo_api.dart';
+import '../core/desafios_reta.dart';
 import '../core/regras.dart';
 import '../models/modulo_resumo.dart';
 import '../models/questao.dart';
@@ -286,6 +287,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
         ),
       TipoQuestao.reta => RespostaReta(
           key: chave,
+          desafio: desafiosDeReta[questao.id],
           aoMudar: (valor) => setState(() => _resposta = valor),
         ),
     };
