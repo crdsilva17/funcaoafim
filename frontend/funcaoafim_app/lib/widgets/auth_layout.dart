@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'eixolab_logo.dart';
+
 /// Moldura comum das telas de login e cadastro: conteúdo centralizado e com largura máxima.
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
@@ -30,15 +32,10 @@ class AuthLayout extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.show_chart, size: 56, color: tema.colorScheme.primary),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Função Afim',
-                    textAlign: TextAlign.center,
-                    style: tema.textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                  const Center(
+                    child: LogoEixoLab(tamanhoSimbolo: 72, vertical: true, mostrarSlogan: true),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
                   Text(titulo, style: tema.textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(

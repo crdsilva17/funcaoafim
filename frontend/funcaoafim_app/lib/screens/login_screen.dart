@@ -6,6 +6,7 @@ import '../core/validators.dart';
 import '../state/session_state.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/mensagem_erro.dart';
+import '../widgets/indicador_botao.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -66,7 +67,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
                   labelText: 'E-mail',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.email_outlined),
                 ),
                 validator: validarEmail,
@@ -80,7 +80,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 onFieldSubmitted: (_) => _entrar(),
                 decoration: InputDecoration(
                   labelText: 'Senha',
-                  border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: _ocultarSenha ? 'Mostrar senha' : 'Ocultar senha',
@@ -100,11 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
               FilledButton(
                 onPressed: _carregando ? null : _entrar,
                 child: _carregando
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const IndicadorBotao()
                     : const Text('Entrar'),
               ),
               const SizedBox(height: 8),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/conteudo_api.dart';
 import '../models/conquista.dart';
 import '../state/progresso_state.dart';
+import '../theme/eixolab_cores.dart';
 import '../widgets/barra_nivel.dart';
 
 /// Perfil do aluno: pontos, nível, questões acertadas e conquistas.
@@ -46,9 +47,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text(perfil.nome,
-                        style: tema.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(perfil.nome, style: tema.textTheme.headlineSmall),
                     Text(perfil.email, style: tema.textTheme.bodySmall),
                     const SizedBox(height: 16),
                     Card(
@@ -125,8 +124,8 @@ class _ConquistaTile extends StatelessWidget {
       child: Card(
         child: ListTile(
           leading: CircleAvatar(
-            backgroundColor: ok ? cores.primary : cores.surfaceContainerHighest,
-            foregroundColor: ok ? cores.onPrimary : cores.onSurfaceVariant,
+            backgroundColor: ok ? EixoLabCores.ambar : cores.surfaceContainerHighest,
+            foregroundColor: ok ? EixoLabCores.texto : cores.onSurfaceVariant,
             child: Icon(ok ? Icons.emoji_events : Icons.lock_outline),
           ),
           title: Text(conquista.titulo),

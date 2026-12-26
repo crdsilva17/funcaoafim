@@ -6,6 +6,7 @@ import '../core/validators.dart';
 import '../state/session_state.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/mensagem_erro.dart';
+import '../widgets/indicador_botao.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -73,7 +74,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 autofillHints: const [AutofillHints.name],
                 decoration: const InputDecoration(
                   labelText: 'Nome',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: validarNome,
@@ -86,7 +86,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
                   labelText: 'E-mail',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.email_outlined),
                 ),
                 validator: validarEmail,
@@ -99,7 +98,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 autofillHints: const [AutofillHints.newPassword],
                 decoration: InputDecoration(
                   labelText: 'Senha (6 a 72 caracteres)',
-                  border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: _ocultarSenha ? 'Mostrar senha' : 'Ocultar senha',
@@ -119,7 +117,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onFieldSubmitted: (_) => _cadastrar(),
                 decoration: const InputDecoration(
                   labelText: 'Confirmar senha',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.lock_outline),
                 ),
                 validator: validarConfirmacao(_senhaCtrl),
@@ -132,11 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               FilledButton(
                 onPressed: _carregando ? null : _cadastrar,
                 child: _carregando
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const IndicadorBotao()
                     : const Text('Criar conta'),
               ),
             ],

@@ -73,7 +73,12 @@ class _Alternativa extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                CircleAvatar(radius: 14, child: Text(letra)),
+                CircleAvatar(
+                  radius: 14,
+                  backgroundColor: selecionada ? cores.primary : cores.secondaryContainer,
+                  foregroundColor: selecionada ? cores.onPrimary : cores.secondary,
+                  child: Text(letra),
+                ),
                 const SizedBox(width: 12),
                 Expanded(child: Text(texto)),
               ],

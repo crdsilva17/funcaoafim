@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/modulo_resumo.dart';
+import '../theme/eixolab_cores.dart';
 
 /// Cartão de um módulo na trilha: número, título, barra de progresso e cadeado se bloqueado.
 class ModuloCard extends StatelessWidget {
@@ -33,8 +34,8 @@ class ModuloCard extends StatelessWidget {
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: concluido ? cores.primary : cores.primaryContainer,
-                  foregroundColor: concluido ? cores.onPrimary : cores.onPrimaryContainer,
+                  backgroundColor: concluido ? EixoLabCores.sucesso : cores.primaryContainer,
+                  foregroundColor: concluido ? EixoLabCores.branco : cores.onPrimaryContainer,
                   child: icone,
                 ),
                 const SizedBox(width: 16),
@@ -44,14 +45,12 @@ class ModuloCard extends StatelessWidget {
                     children: [
                       Text(
                         modulo.titulo,
-                        style: tema.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: tema.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         modulo.descricao,
-                        style: tema.textTheme.bodySmall
-                            ?.copyWith(color: cores.onSurfaceVariant),
+                        style: tema.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
                       ClipRRect(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' hide Viewport;
 
 import '../core/desafios_reta.dart';
 import '../core/grafico_utils.dart';
+import '../theme/eixolab_cores.dart';
 
 /// Plano cartesiano com a reta y = a·x + b e os pontos do desafio.
 /// Pontos por onde a reta passa ficam verdes.
@@ -40,9 +41,9 @@ class GraficoReta extends StatelessWidget {
               corGrade: cores.outlineVariant,
               corEixo: cores.outline,
               corTexto: cores.onSurfaceVariant,
-              corLinha: cores.primary,
-              corPonto: cores.secondary,
-              corAcerto: Colors.green.shade600,
+              corLinha: cores.primary, // turquesa
+              corPonto: cores.secondary, // azul-escuro
+              corAcerto: EixoLabCores.sucesso,
             ),
           ),
         ),

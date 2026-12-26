@@ -10,11 +10,14 @@ import '../models/questao.dart';
 import '../models/resposta_resultado.dart';
 import '../state/progresso_state.dart';
 import '../widgets/feedback_panel.dart';
+import '../theme/eixolab_cores.dart';
+import '../widgets/caixa_info.dart';
 import '../widgets/mensagem_erro.dart';
 import '../widgets/placar_pontos.dart';
 import '../widgets/resposta_multipla.dart';
 import '../widgets/resposta_numerica.dart';
 import '../widgets/resposta_reta.dart';
+import '../widgets/indicador_botao.dart';
 
 /// Percorre as questões de um módulo, uma por vez: responder, ver o feedback e avançar.
 class ModuloScreen extends StatefulWidget {
@@ -211,7 +214,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
             Text('Módulo: $_percentual% concluído', style: tema.textTheme.labelSmall),
             const SizedBox(height: 16),
             if (revisao) ...[
-              const Text('Você já acertou esta questão. Responder de novo não soma pontos.'),
+              const CaixaInfo('Você já acertou esta questão. Responder de novo não soma pontos.'),
               const SizedBox(height: 12),
             ],
             Card(
@@ -234,11 +237,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
               FilledButton(
                 onPressed: (_resposta == null || _enviando) ? null : _enviar,
                 child: _enviando
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const IndicadorBotao()
                     : const Text('Responder'),
               )
             else ...[
@@ -326,7 +325,7 @@ class _Resumo extends StatelessWidget {
               Icon(
                 meta ? Icons.emoji_events : Icons.flag_outlined,
                 size: 64,
-                color: tema.colorScheme.primary,
+                color: meta ? EixoLabCores.ambar : tema.colorScheme.secondary,
               ),
               const SizedBox(height: 16),
               Text(

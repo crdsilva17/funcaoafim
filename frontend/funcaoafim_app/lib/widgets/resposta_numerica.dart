@@ -31,7 +31,6 @@ class _RespostaNumericaState extends State<RespostaNumerica> {
       decoration: const InputDecoration(
         labelText: 'Sua resposta',
         helperText: 'Pode usar vírgula e fração. Ex.: 3, -2,5 ou 1/2',
-        border: OutlineInputBorder(),
       ),
       onChanged: (texto) {
         final limpo = texto.trim();

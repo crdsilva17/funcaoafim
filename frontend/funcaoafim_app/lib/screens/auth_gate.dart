@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../state/session_state.dart';
+import '../widgets/eixolab_logo.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 
@@ -14,7 +15,16 @@ class AuthGate extends StatelessWidget {
     final sessao = context.watch<SessionState>();
     return switch (sessao.status) {
       SessionStatus.desconhecido => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LogoEixoLab(tamanhoSimbolo: 80, vertical: true, mostrarSlogan: true),
+                SizedBox(height: 32),
+                CircularProgressIndicator(),
+              ],
+            ),
+          ),
         ),
       SessionStatus.autenticado => const HomeScreen(),
       SessionStatus.naoAutenticado => const LoginScreen(),

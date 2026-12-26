@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/desafios_reta.dart';
+import '../theme/eixolab_cores.dart';
 import 'grafico_reta.dart';
 
 /// Desafio da reta: o aluno ajusta a e b com sliders, vê a reta no gráfico e a resposta é enviada como "a;b".
@@ -77,10 +78,7 @@ class _RespostaRetaState extends State<RespostaReta> {
           ),
           child: Text(
             lei,
-            style: tema.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: tema.colorScheme.onPrimaryContainer,
-            ),
+            style: tema.textTheme.headlineSmall,
           ),
         ),
         const SizedBox(height: 8),
@@ -106,7 +104,7 @@ class _RespostaRetaState extends State<RespostaReta> {
             child: todosNaReta
                 ? Row(
                     children: [
-                      Icon(Icons.check_circle, color: Colors.green.shade600, size: 20),
+                      const Icon(Icons.check_circle, color: EixoLabCores.sucesso, size: 20),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text('A reta passa por todos os pontos. Confirme a resposta.'),

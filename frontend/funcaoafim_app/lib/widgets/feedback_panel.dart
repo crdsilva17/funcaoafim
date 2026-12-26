@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/resposta_resultado.dart';
+import '../theme/eixolab_cores.dart';
 
 /// Painel mostrado depois de responder: acerto ou erro, feedback, pontos e conquistas.
 class FeedbackPanel extends StatelessWidget {
@@ -11,36 +12,34 @@ class FeedbackPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
     final acertou = resultado.correta;
-    final fundo = acertou ? cores.primaryContainer : cores.errorContainer;
-    final texto = acertou ? cores.onPrimaryContainer : cores.onErrorContainer;
+    final fundo = acertou ? EixoLabCores.sucessoClaro : EixoLabCores.erroClaro;
+    final cor = acertou ? EixoLabCores.sucesso : EixoLabCores.erro;
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cor),
+      ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: texto),
+        style: const TextStyle(color: EixoLabCores.texto),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(acertou ? Icons.check_circle : Icons.cancel_outlined, color: texto),
+                Icon(acertou ? Icons.check_circle : Icons.cancel_outlined, color: cor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     acertou ? 'Correto!' : 'Ainda não',
                     style: tema.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold, color: texto),
+                        ?.copyWith(fontWeight: FontWeight.bold, color: cor),
                   ),
                 ),
-                if (resultado.pontosGanhos > 0)
-                  Text(
-                    '+${resultado.pontosGanhos} pts',
-                    style: tema.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold, color: texto),
-                  ),
+                if (resultado.pontosGanhos > 0) _SeloPontos(resultado.pontosGanhos),
               ],
             ),
             const SizedBox(height: 8),
@@ -51,11 +50,11 @@ class FeedbackPanel extends StatelessWidget {
               const Text('Você já tinha acertado esta questão, então ela não soma pontos de novo.'),
             ],
             if (resultado.subiuDeNivel)
-              _Destaque(Icons.trending_up, 'Você subiu para o nível ${resultado.nivel}!', texto),
+              _Destaque(Icons.trending_up, 'Você subiu para o nível ${resultado.nivel}!'),
             if (resultado.moduloConcluido)
-              _Destaque(Icons.flag, 'Módulo concluído!', texto),
+              _Destaque(Icons.flag, 'Módulo concluído!'),
             for (final c in resultado.novasConquistas)
-              _Destaque(Icons.emoji_events, 'Conquista: ${c.titulo}', texto),
+              _Destaque(Icons.emoji_events, 'Conquista: ${c.titulo}'),
           ],
         ),
       ),
@@ -63,12 +62,34 @@ class FeedbackPanel extends StatelessWidget {
   }
 }
 
+/// Pontos ganhos: âmbar, a cor das recompensas.
+class _SeloPontos extends StatelessWidget {
+  const _SeloPontos(this.pontos);
+
+  final int pontos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: EixoLabCores.ambar,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '+$pontos pts',
+        style: const TextStyle(fontWeight: FontWeight.w700, color: EixoLabCores.texto),
+      ),
+    );
+  }
+}
+
+/// Linha de destaque: nível, módulo concluído ou conquista (ícone âmbar sobre azul-escuro).
 class _Destaque extends StatelessWidget {
-  const _Destaque(this.icone, this.texto, this.cor);
+  const _Destaque(this.icone, this.texto);
 
   final IconData icone;
   final String texto;
-  final Color cor;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +97,11 @@ class _Destaque extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          Icon(icone, color: cor, size: 20),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: const BoxDecoration(color: EixoLabCores.azul, shape: BoxShape.circle),
+            child: Icon(icone, color: EixoLabCores.ambar, size: 16),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(texto, style: const TextStyle(fontWeight: FontWeight.w600)),

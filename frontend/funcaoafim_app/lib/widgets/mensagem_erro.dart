@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/eixolab_cores.dart';
+
 /// Faixa de erro exibida acima dos botões dos formulários.
 class MensagemErro extends StatelessWidget {
   const MensagemErro(this.mensagem, {super.key});
@@ -8,19 +10,19 @@ class MensagemErro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cores.errorContainer,
-        borderRadius: BorderRadius.circular(8),
+        color: EixoLabCores.erroClaro,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: EixoLabCores.erro),
       ),
       child: Row(
         children: [
-          Icon(Icons.error_outline, color: cores.onErrorContainer),
+          const Icon(Icons.error_outline, color: EixoLabCores.erro),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(mensagem, style: TextStyle(color: cores.onErrorContainer)),
+            child: Text(mensagem, style: const TextStyle(color: EixoLabCores.texto)),
           ),
         ],
       ),

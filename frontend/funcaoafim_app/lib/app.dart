@@ -6,6 +6,8 @@ import 'core/conteudo_api.dart';
 import 'screens/auth_gate.dart';
 import 'state/progresso_state.dart';
 import 'state/session_state.dart';
+import 'theme/eixolab_marca.dart';
+import 'theme/eixolab_tema.dart';
 
 /// Raiz do app. Recebe as dependências prontas para facilitar os testes.
 class FuncaoAfimApp extends StatelessWidget {
@@ -27,12 +29,9 @@ class FuncaoAfimApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'Função Afim',
+        title: EixoLabMarca.nome,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorSchemeSeed: const Color(0xFF3F51B5),
-        ),
+        theme: EixoLabTema.claro(),
         home: const AuthGate(),
       ),
     );

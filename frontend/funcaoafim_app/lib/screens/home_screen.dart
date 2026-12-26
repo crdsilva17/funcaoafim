@@ -6,6 +6,7 @@ import '../models/modulo_resumo.dart';
 import '../state/progresso_state.dart';
 import '../state/session_state.dart';
 import '../widgets/barra_nivel.dart';
+import '../widgets/eixolab_logo.dart';
 import '../widgets/modulo_card.dart';
 import '../widgets/placar_pontos.dart';
 import 'modulo_screen.dart';
@@ -59,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trilha de função afim'),
+        title: const LogoEixoLab(tamanhoSimbolo: 34, fundoEscuro: true),
         actions: [
           const PlacarPontos(),
           IconButton(
@@ -112,8 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'Olá, ${sessao.nome ?? ''}!',
                 style: Theme.of(context)
                     .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                    .headlineSmall,
               ),
               const SizedBox(height: 12),
               if (perfil != null) ...[
@@ -125,7 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              const Text('Escolha um módulo para continuar.'),
+              Text('Escolha um módulo para continuar.',
+                  style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 16),
               for (final m in modulos)
                 Padding(

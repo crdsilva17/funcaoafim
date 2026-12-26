@@ -6,6 +6,7 @@ import 'package:funcaoafim_app/app.dart';
 import 'package:funcaoafim_app/core/api_client.dart';
 import 'package:funcaoafim_app/core/token_storage.dart';
 import 'package:funcaoafim_app/state/session_state.dart';
+import 'package:funcaoafim_app/widgets/eixolab_logo.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +34,8 @@ void main() {
   testWidgets('sem token salvo, abre a tela de login', (tester) async {
     await abrirApp(tester, MockClient((_) async => respostaJson(200, {})));
 
-    expect(find.text('Função Afim'), findsOneWidget);
+    expect(find.byType(LogoEixoLab), findsOneWidget);
+    expect(find.text('Aprenda. Pratique. Evolua.'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.text('Criar conta'), findsOneWidget);
   });
