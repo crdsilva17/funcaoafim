@@ -32,7 +32,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         // "/error" precisa ficar liberado: sem isso, qualquer 404 ou 500 interno é reescrito como 401
                         .requestMatchers("/api/auth/**", "/h2-console/**", "/error").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        // Todo o resto é o front-end Flutter Web servido de /static (público)
+                        .anyRequest().permitAll())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
         return http.build();
