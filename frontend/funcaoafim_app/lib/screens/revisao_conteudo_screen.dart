@@ -1,23 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../core/conteudo_revisao.dart';
+import '../core/conteudo_api.dart';
+import '../models/revisao.dart';
 import '../theme/eixolab_cores.dart';
 import '../widgets/caixa_info.dart';
 import '../widgets/grafico_reta.dart';
 
-/// Conteúdo de revisão de um módulo (ou a visão geral).
+/// Conteúdo de revisão de um módulo (ou a visão geral, com [moduloId] 0), carregado do servidor.
 ///
 /// Com [secaoDestaque], rola até a seção e a marca como "relacionada à questão".
 /// Com [voltarParaQuestao], mostra um botão para retomar a questão que o aluno estava fazendo.
 class RevisaoConteudoScreen extends StatefulWidget {
   const RevisaoConteudoScreen({
     super.key,
-    required this.conteudo,
+    required this.moduloId,
+    this.titulo,
     this.secaoDestaque,
     this.voltarParaQuestao = false,
   });
 
-  final ConteudoRevisao conteudo;
+  final int moduloId;
+
+  /// Título provisório da barra enquanto o conteúdo carrega.
+  final String? titulo;
   final String? secaoDestaque;
   final bool voltarParaQuestao;
 
@@ -27,10 +33,23 @@ class RevisaoConteudoScreen extends StatefulWidget {
 
 class _RevisaoConteudoScreenState extends State<RevisaoConteudoScreen> {
   final GlobalKey _chaveDestaque = GlobalKey();
+  late Future<ConteudoRevisao> _conteudo;
+  bool _rolou = false;
 
   @override
   void initState() {
     super.initState();
+    _conteudo = _carregar();
+  }
+
+  Future<ConteudoRevisao> _carregar() => context.read<ConteudoApi>().revisao(widget.moduloId);
+
+  void _tentarDeNovo() => setState(() => _conteudo = _carregar());
+
+  /// Depois de montar o conteúdo, leva a tela até a seção relacionada (uma vez só).
+  void _rolarParaDestaque() {
+    if (_rolou || widget.secaoDestaque == null) return;
+    _rolou = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final contexto = _chaveDestaque.currentContext;
       if (mounted && contexto != null) {
@@ -46,38 +65,68 @@ class _RevisaoConteudoScreenState extends State<RevisaoConteudoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.conteudo;
-    final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(c.moduloId == 0 ? 'Revisão' : 'Revisão: ${c.titulo}')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (c.moduloId != 0)
-                Text('Módulo ${c.moduloId}', style: tema.textTheme.labelLarge),
-              Text(c.titulo, style: tema.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(c.resumo, style: tema.textTheme.bodyMedium),
-              const SizedBox(height: 16),
-              for (final secao in c.secoes)
-                _Secao(
-                  key: secao.id == widget.secaoDestaque ? _chaveDestaque : null,
-                  secao: secao,
-                  destacada: secao.id == widget.secaoDestaque,
+      appBar: AppBar(
+        title: Text(widget.moduloId == 0
+            ? 'Revisão'
+            : 'Revisão${widget.titulo != null ? ': ${widget.titulo}' : ''}'),
+      ),
+      body: FutureBuilder<ConteudoRevisao>(
+        future: _conteudo,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${snapshot.error}', textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: _tentarDeNovo, child: const Text('Tentar de novo')),
+                  ],
                 ),
-              if (widget.voltarParaQuestao) ...[
-                const SizedBox(height: 8),
-                FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Voltar para a questão'),
-                ),
-              ],
-              const SizedBox(height: 16),
+              ),
+            );
+          }
+          _rolarParaDestaque();
+          return _corpo(context, snapshot.data!);
+        },
+      ),
+    );
+  }
+
+  Widget _corpo(BuildContext context, ConteudoRevisao c) {
+    final tema = Theme.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (c.moduloId != 0) Text('Módulo ${c.moduloId}', style: tema.textTheme.labelLarge),
+            Text(c.titulo, style: tema.textTheme.headlineSmall),
+            const SizedBox(height: 4),
+            Text(c.resumo, style: tema.textTheme.bodyMedium),
+            const SizedBox(height: 16),
+            for (final secao in c.secoes)
+              _Secao(
+                key: secao.id == widget.secaoDestaque ? _chaveDestaque : null,
+                secao: secao,
+                destacada: secao.id == widget.secaoDestaque,
+              ),
+            if (widget.voltarParaQuestao) ...[
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Voltar para a questão'),
+              ),
             ],
-          ),
+            const SizedBox(height: 16),
+          ],
         ),
       ),
     );

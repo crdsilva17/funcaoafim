@@ -1,5 +1,6 @@
 package br.com.rocha.funcaoafim.web.dto;
 
+import br.com.rocha.funcaoafim.domain.TipoBloco;
 import br.com.rocha.funcaoafim.domain.TipoQuestao;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -50,7 +51,27 @@ public final class Dtos {
             String enunciado,
             List<String> opcoes,
             int pontos,
-            boolean acertada) {
+            boolean acertada,
+            /** Código da seção de revisão relacionada à questão (pode ser nulo). */
+            String secaoRevisao) {
+    }
+
+    // ---- Revisão de conteúdo ----
+
+    public record RevisaoResumoDto(Long id, String titulo, String resumo) {
+    }
+
+    public record RevisaoIndiceDto(RevisaoResumoDto visaoGeral, List<RevisaoResumoDto> modulos) {
+    }
+
+    /** Bloco de revisão: {@code titulo} só em EXEMPLO; {@code a} e {@code b} só em GRAFICO. */
+    public record BlocoRevisaoDto(TipoBloco tipo, String titulo, String texto, Double a, Double b) {
+    }
+
+    public record SecaoRevisaoDto(String codigo, String titulo, List<BlocoRevisaoDto> blocos) {
+    }
+
+    public record RevisaoDto(Long moduloId, String titulo, String resumo, List<SecaoRevisaoDto> secoes) {
     }
 
     // ---- Resposta ----

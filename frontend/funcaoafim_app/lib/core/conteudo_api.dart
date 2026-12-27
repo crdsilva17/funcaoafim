@@ -3,6 +3,7 @@ import '../models/modulo_resumo.dart';
 import '../models/perfil.dart';
 import '../models/questao.dart';
 import '../models/resposta_resultado.dart';
+import '../models/revisao.dart';
 import 'api_client.dart';
 
 /// Chamadas tipadas aos endpoints de conteúdo do back-end.
@@ -28,6 +29,17 @@ class ConteudoApi {
       body: {'resposta': resposta},
     ) as Map<String, dynamic>;
     return RespostaResultado.fromJson(json);
+  }
+
+  Future<IndiceRevisao> revisaoIndice() async {
+    final json = await _api.get('/api/revisao') as Map<String, dynamic>;
+    return IndiceRevisao.fromJson(json);
+  }
+
+  /// [moduloId] 0 = visão geral.
+  Future<ConteudoRevisao> revisao(int moduloId) async {
+    final json = await _api.get('/api/revisao/$moduloId') as Map<String, dynamic>;
+    return ConteudoRevisao.fromJson(json);
   }
 
   Future<Perfil> perfil() async {

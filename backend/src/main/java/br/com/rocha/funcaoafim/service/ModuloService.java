@@ -78,6 +78,7 @@ public class ModuloService {
         List<String> opcoes = (q.getOpcoes() == null || q.getOpcoes().isBlank())
                 ? List.of()
                 : Arrays.stream(q.getOpcoes().split("\\|")).map(String::trim).toList();
-        return new QuestaoDto(q.getId(), q.getOrdem(), q.getTipo(), q.getEnunciado(), opcoes, q.getPontos(), acertada);
+        return new QuestaoDto(q.getId(), q.getOrdem(), q.getTipo(), q.getEnunciado(), opcoes, q.getPontos(), acertada,
+                q.getSecaoRevisao());
     }
 }

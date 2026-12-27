@@ -35,6 +35,10 @@ public class Questao {
     private String explicacao;
     private int pontos;
 
+    /** Código da seção de revisão relacionada (no mesmo módulo). */
+    @Column(name = "secao_revisao")
+    private String secaoRevisao;
+
     protected Questao() {
     }
 
@@ -47,4 +51,5 @@ public class Questao {
     public String getGabarito() { return gabarito; }
     public String getExplicacao() { return explicacao; }
     public int getPontos() { return pontos; }
+    public String getSecaoRevisao() { return secaoRevisao; }
 }

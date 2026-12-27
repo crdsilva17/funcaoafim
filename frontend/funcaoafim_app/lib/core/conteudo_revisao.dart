@@ -1,5 +1,6 @@
 /// Conteúdo de revisão (texto didático) de cada módulo, sem depender do servidor.
 /// Os ids dos módulos e das questões acompanham o conteúdo inicial do back-end (V2__conteudo_inicial.sql).
+library;
 
 enum TipoBloco { texto, formula, exemplo, dica, grafico }
 

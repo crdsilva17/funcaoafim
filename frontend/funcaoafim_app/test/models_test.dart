@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:funcaoafim_app/models/modulo_resumo.dart';
 import 'package:funcaoafim_app/models/questao.dart';
 import 'package:funcaoafim_app/models/resposta_resultado.dart';
+import 'package:funcaoafim_app/models/revisao.dart';
 
 void main() {
   test('Questao.fromJson lê tipo, alternativas e pontos', () {
@@ -71,5 +72,60 @@ void main() {
     });
     expect(m.percentual, 75);
     expect(m.desbloqueado, isTrue);
+  });
+
+  test('Questao.fromJson lê a seção de revisão (pode vir nula)', () {
+    final base = {
+      'id': 102,
+      'ordem': 2,
+      'tipo': 'NUMERICA',
+      'enunciado': 'Resolva.',
+      'opcoes': <String>[],
+      'pontos': 10,
+      'acertada': false,
+    };
+    expect(Questao.fromJson({...base, 'secaoRevisao': 'equacao'}).secaoRevisao, 'equacao');
+    expect(Questao.fromJson({...base, 'secaoRevisao': null}).secaoRevisao, isNull);
+    expect(Questao.fromJson(base).secaoRevisao, isNull);
+  });
+
+  test('ConteudoRevisao.fromJson lê seções e todos os tipos de bloco', () {
+    final c = ConteudoRevisao.fromJson({
+      'moduloId': 5,
+      'titulo': 'Gráficos',
+      'resumo': 'Retas.',
+      'secoes': [
+        {
+          'codigo': 'reta',
+          'titulo': 'A reta',
+          'blocos': [
+            {'tipo': 'TEXTO', 'titulo': null, 'texto': 'Texto', 'a': null, 'b': null},
+            {'tipo': 'FORMULA', 'titulo': null, 'texto': 'f(x) = ax + b', 'a': null, 'b': null},
+            {'tipo': 'EXEMPLO', 'titulo': 'Enunciado', 'texto': 'Passos', 'a': null, 'b': null},
+            {'tipo': 'DICA', 'titulo': null, 'texto': 'Dica', 'a': null, 'b': null},
+            {'tipo': 'GRAFICO', 'titulo': null, 'texto': null, 'a': 2, 'b': -3.5},
+          ],
+        },
+      ],
+    });
+    expect(c.moduloId, 5);
+    final blocos = c.secoes.single.blocos;
+    expect(c.secoes.single.id, 'reta');
+    expect(blocos.map((b) => b.tipo), TipoBloco.values);
+    expect(blocos[2].titulo, 'Enunciado');
+    expect(blocos.last.a, 2.0);
+    expect(blocos.last.b, -3.5);
+  });
+
+  test('IndiceRevisao.fromJson e tipo de bloco desconhecido', () {
+    final i = IndiceRevisao.fromJson({
+      'visaoGeral': {'id': 0, 'titulo': 'Visão geral', 'resumo': 'R'},
+      'modulos': [
+        {'id': 1, 'titulo': 'M1', 'resumo': 'R1'},
+      ],
+    });
+    expect(i.visaoGeral.id, 0);
+    expect(i.modulos.single.titulo, 'M1');
+    expect(() => TipoBloco.deApi('OUTRO'), throwsFormatException);
   });
 }

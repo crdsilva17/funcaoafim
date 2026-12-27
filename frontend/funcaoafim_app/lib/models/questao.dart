@@ -21,6 +21,7 @@ class Questao {
     required this.opcoes,
     required this.pontos,
     required this.acertada,
+    this.secaoRevisao,
   });
 
   final int id;
@@ -33,6 +34,9 @@ class Questao {
   final int pontos;
   final bool acertada;
 
+  /// Código da seção de revisão relacionada à questão (pode ser nulo).
+  final String? secaoRevisao;
+
   factory Questao.fromJson(Map<String, dynamic> json) => Questao(
         id: (json['id'] as num).toInt(),
         ordem: (json['ordem'] as num).toInt(),
@@ -43,5 +47,6 @@ class Questao {
             .toList(),
         pontos: (json['pontos'] as num).toInt(),
         acertada: json['acertada'] as bool,
+        secaoRevisao: json['secaoRevisao'] as String?,
       );
 }

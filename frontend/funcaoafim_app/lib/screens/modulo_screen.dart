@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/conteudo_api.dart';
-import '../core/conteudo_revisao.dart';
 import '../core/desafios_reta.dart';
 import '../core/regras.dart';
 import '../models/modulo_resumo.dart';
@@ -162,11 +161,10 @@ class _ModuloScreenState extends State<ModuloScreen> {
 
   /// Abre a revisão do módulo; com [secao], já rola até o ponto relacionado à questão.
   void _abrirRevisao({String? secao, bool voltarParaQuestao = false}) {
-    final conteudo = conteudoDoModulo(widget.modulo.id);
-    if (conteudo == null) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => RevisaoConteudoScreen(
-        conteudo: conteudo,
+        moduloId: widget.modulo.id,
+        titulo: widget.modulo.titulo,
         secaoDestaque: secao,
         voltarParaQuestao: voltarParaQuestao,
       ),
@@ -315,7 +313,7 @@ class _ModuloScreenState extends State<ModuloScreen> {
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => _abrirRevisao(
-                    secao: secaoDaQuestao[questao.id],
+                    secao: questao.secaoRevisao,
                     voltarParaQuestao: true,
                   ),
                   icon: const Icon(Icons.menu_book_outlined),
