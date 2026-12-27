@@ -22,7 +22,11 @@ class _RevisaoScreenState extends State<RevisaoScreen> {
     _indice = context.read<ConteudoApi>().revisaoIndice();
   }
 
-  void _tentarDeNovo() => setState(() => _indice = context.read<ConteudoApi>().revisaoIndice());
+  void _tentarDeNovo() {
+    setState(() {
+      _indice = context.read<ConteudoApi>().revisaoIndice();
+    });
+  }
 
   void _abrir(ResumoRevisao topico) {
     Navigator.of(context).push(MaterialPageRoute<void>(

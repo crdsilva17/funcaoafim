@@ -227,9 +227,9 @@ class _MapaConhecimentoState extends State<MapaConhecimento> {
       Positioned(left: centro.dx - 38, top: centro.dy - 38, child: noFinal),
       Positioned(
         left: esquerdaCartao,
-        top: centro.dy - 66,
+        top: centro.dy - 74,
         width: larguraCartao,
-        height: 132,
+        height: 148,
         child: Align(
           alignment: noEsquerda ? Alignment.centerLeft : Alignment.centerRight,
           child: cartao,

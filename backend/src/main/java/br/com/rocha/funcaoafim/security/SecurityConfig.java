@@ -30,7 +30,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(h -> h.frameOptions(f -> f.sameOrigin())) // necessário para o H2 Console
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/**", "/h2-console/**").permitAll()
+                        // "/error" precisa ficar liberado: sem isso, qualquer 404 ou 500 interno é reescrito como 401
+                        .requestMatchers("/api/auth/**", "/h2-console/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);

@@ -111,6 +111,9 @@ http.Client _servidor() {
 
 /// Abre o app já com um token salvo, como se o aluno tivesse entrado antes.
 Future<void> _abrirLogado(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(900, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({'auth_token': 'token-de-teste'});
   final api = ApiClient(baseUrl: 'http://teste', httpClient: _servidor());
   final sessao = SessionState(api: api, storage: TokenStorage());
@@ -272,6 +275,9 @@ void main() {
       }
       return _resposta({'erro': 'Rota inesperada'}, 404);
     });
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({'auth_token': 'token-de-teste'});
     final api = ApiClient(baseUrl: 'http://teste', httpClient: cliente);
     final sessao = SessionState(api: api, storage: TokenStorage());
@@ -279,7 +285,7 @@ void main() {
     await tester.pumpWidget(FuncaoAfimApp(api: api, session: sessao));
     await tester.pumpAndSettle();
 
-    expect(find.text('Escolha um módulo para continuar.'), findsOneWidget);
+    expect(find.text('Escolha uma parada do mapa para continuar.'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Único módulo'));
     await tester.pumpAndSettle();
@@ -301,7 +307,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Trilha concluída!'), findsOneWidget); // aviso na trilha
-    expect(find.text('Escolha um módulo para continuar.'), findsNothing);
+    expect(find.text('Escolha uma parada do mapa para continuar.'), findsNothing);
     expect(find.textContaining('Faltam'), findsNothing);
     expect(find.text('Pontuação final: você acertou todas as questões.'), findsOneWidget);
     expect(find.text('Concluído • revisar não soma pontos'), findsOneWidget);

@@ -133,6 +133,9 @@ http.Client _servidor({bool Function()? revisaoFalha}) => MockClient((req) async
     });
 
 Future<void> _abrirLogado(WidgetTester tester, {bool Function()? revisaoFalha}) async {
+  tester.view.physicalSize = const Size(900, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({'auth_token': 'token-de-teste'});
   final api = ApiClient(baseUrl: 'http://teste', httpClient: _servidor(revisaoFalha: revisaoFalha));
   final sessao = SessionState(api: api, storage: TokenStorage());
@@ -182,8 +185,6 @@ void main() {
     expect(find.text('Relacionado à questão'), findsOneWidget);
     expect(find.text('Resolva 6x − 5 = 13'), findsOneWidget); // exemplo com valores diferentes da questão
 
-    await tester.ensureVisible(find.text('Voltar para a questão'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Voltar para a questão'));
     await tester.pumpAndSettle();
     expect(find.text('Ainda não'), findsOneWidget); // a questão continua como estava

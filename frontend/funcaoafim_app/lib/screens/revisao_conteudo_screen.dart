@@ -44,7 +44,11 @@ class _RevisaoConteudoScreenState extends State<RevisaoConteudoScreen> {
 
   Future<ConteudoRevisao> _carregar() => context.read<ConteudoApi>().revisao(widget.moduloId);
 
-  void _tentarDeNovo() => setState(() => _conteudo = _carregar());
+  void _tentarDeNovo() {
+    setState(() {
+      _conteudo = _carregar();
+    });
+  }
 
   /// Depois de montar o conteúdo, leva a tela até a seção relacionada (uma vez só).
   void _rolarParaDestaque() {
@@ -71,6 +75,18 @@ class _RevisaoConteudoScreenState extends State<RevisaoConteudoScreen> {
             ? 'Revisão'
             : 'Revisão${widget.titulo != null ? ': ${widget.titulo}' : ''}'),
       ),
+      // Botão fixo: o aluno volta à questão de qualquer ponto da leitura.
+      bottomNavigationBar: widget.voltarParaQuestao
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Voltar para a questão'),
+                ),
+              ),
+            )
+          : null,
       body: FutureBuilder<ConteudoRevisao>(
         future: _conteudo,
         builder: (context, snapshot) {
@@ -118,13 +134,6 @@ class _RevisaoConteudoScreenState extends State<RevisaoConteudoScreen> {
                 secao: secao,
                 destacada: secao.id == widget.secaoDestaque,
               ),
-            if (widget.voltarParaQuestao) ...[
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Voltar para a questão'),
-              ),
-            ],
             const SizedBox(height: 16),
           ],
         ),

@@ -29,7 +29,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
   }
 
   void _recarregarConquistas() {
-    setState(() => _conquistas = context.read<ConteudoApi>().conquistas());
+    setState(() {
+      _conquistas = context.read<ConteudoApi>().conquistas();
+    });
   }
 
   @override
